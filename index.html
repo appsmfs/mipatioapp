@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Patio Argento · App</title>
+<meta name="theme-color" content="#2F5A3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Patio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Fraunces;src:url(f/fraunces-900-normal.ttf);font-weight:900;font-display:swap}
+@font-face{font-family:Nunito;src:url(f/nunito-sans-400-normal.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(f/nunito-sans-700-normal.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(f/nunito-sans-800-normal.ttf);font-weight:800;font-display:swap}
+:root{--bg:#FAF6EE;--card:#fff;--ink:#22311F;--mut:#66705F;--line:#E7DECD;--g:#2F5A3A;--gl:#E4EDDF;--t:#C8643B;--tl:#F6E3D8;--y:#F2B632;--sh:0 2px 10px rgba(60,40,20,.07)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1.1;margin:0}
+h2{font-size:24px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top .ttl{flex:1}
+.top .br{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.85}
+.top h1{font-size:21px}
+.zbtn,.lbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-height:40px;padding:0 12px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px;position:relative}
+.lbtn .bd{background:var(--y);color:#3a2a00;border-radius:999px;font-size:11px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11.5px;font-weight:800;color:var(--mut);border-radius:12px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current=page]{color:var(--g);background:var(--gl)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;min-height:38px;padding:0 14px;font-weight:800;font-size:14px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.btn{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:800;font-size:15.5px;background:var(--g);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.t{background:var(--t)}.btn.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.w{width:100%}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pc{border:1px solid var(--line);background:#fff;border-radius:16px;padding:8px 8px 10px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:var(--sh)}
+.pc .ph{aspect-ratio:1/1;border-radius:12px;background:linear-gradient(180deg,#F1EBDD,#E9E1CF);display:grid;place-items:end center;overflow:hidden}
+.pc .ph img{width:88%;height:92%;object-fit:contain;object-position:bottom}
+.pc .ph .ni{align-self:center;font-family:Fraunces;font-size:34px;color:#B9AD93}
+.pc b{font-size:15px;line-height:1.2}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--gl);color:var(--g)}
+.tag.sol{background:#FCEFC6;color:#7A5800}.tag.media{background:#E4EDDF;color:#2F5A3A}.tag.sombra{background:#DDE7F2;color:#2D4A6B}
+.tag.ojo{background:var(--tl);color:#8A3A1A}
+.count{font-size:13px;color:var(--mut);font-weight:700;margin:2px 0 10px}
+.det .ph{aspect-ratio:4/3;border-radius:16px;background:linear-gradient(180deg,#F1EBDD,#E9E1CF);display:grid;place-items:end center;overflow:hidden;margin-bottom:12px}
+.det .ph img{height:92%;object-fit:contain}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:10px 0}
+.kv dt{font-weight:800;color:var(--mut)}.kv dd{margin:0}
+.warn{background:var(--tl);border-radius:14px;padding:12px 14px;font-size:14.5px;margin:10px 0}
+.ok{background:var(--gl);border-radius:14px;padding:12px 14px;font-size:14.5px;margin:10px 0}
+.back{border:0;background:none;font-weight:800;color:var(--g);min-height:44px;padding:0;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;min-height:42px;border-radius:10px;font-weight:800;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.plist{list-style:none;padding:0;margin:8px 0}
+.plist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist img{width:44px;height:44px;object-fit:contain;background:#F1EBDD;border-radius:10px}
+.plist .q{font-family:Fraunces;font-size:20px;color:var(--t);min-width:26px;text-align:center}
+.plist .nm{flex:1;font-weight:700;line-height:1.25}.plist .nm small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.tips dt{font-weight:800;margin-top:10px}.tips dd{margin:2px 0 0;color:#3c463a}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th,table.t td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.t th{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.plan svg{width:100%;height:auto;display:block;border-radius:14px}
+.legend{font-size:13px;color:var(--mut)}
+ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:6px 0}
+ul.dots{padding-left:18px;margin:8px 0}ul.dots li{margin:6px 0}
+details.acc{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;box-shadow:var(--sh)}
+details.acc summary{list-style:none;padding:14px 16px;font-weight:800;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:52px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--g)}
+details.acc[open] summary::after{content:'–'}
+details.acc .in{padding:0 16px 14px}
+.month{border-left:4px solid var(--t)}
+/* editor */
+.stage{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#2b2b2b;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage>img.bg{display:block;width:100%;height:auto;pointer-events:none}
+.it{position:absolute;left:0;top:0;transform-origin:50% 100%;touch-action:none;cursor:grab}
+.it img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.it.sel{outline:2px dashed #fff;outline-offset:2px;border-radius:6px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.tools button{border:1px solid var(--line);background:#fff;border-radius:12px;min-height:52px;font-weight:800;font-size:12.5px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tools button svg{width:20px;height:20px}
+.tools button:disabled{opacity:.35}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.strip button{flex:0 0 84px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 4px 6px;font-size:11.5px;font-weight:800;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:2px}
+.strip img{width:70px;height:70px;object-fit:contain;background:#F1EBDD;border-radius:10px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:22px 16px;text-align:center;background:#fff}
+.bglist{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.bglist button{border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:#fff;font-size:12px;font-weight:800}
+.bglist img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+/* biblioteca */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lc{border:1px solid var(--line);background:#fff;border-radius:16px;overflow:hidden;text-align:left;padding:0;box-shadow:var(--sh);position:relative}
+.lc img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;background:#eee}
+.lc .tx{padding:8px 10px 10px}.lc small{color:var(--t);font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}.lc b{display:block;font-size:14px;line-height:1.2}
+.lc.lk img{filter:grayscale(.6) blur(1.5px);opacity:.75}
+.lock{position:absolute;top:8px;right:8px;background:var(--t);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:3px 9px}
+.reader img{width:100%;display:block;margin:0 0 10px;border-radius:8px;box-shadow:var(--sh);background:#fff;min-height:200px}
+.code{display:flex;gap:8px;margin-top:10px}.code input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;text-transform:uppercase}
+/* lista */
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li .nm{flex:1;font-weight:700}.li .nm small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.li.done .nm{text-decoration:line-through;color:var(--mut)}
+.qb{display:flex;align-items:center;gap:4px}.qb button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:18px}.qb span{min-width:24px;text-align:center;font-weight:800}
+.ck{width:26px;height:26px;accent-color:var(--g)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:50;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(20,25,18,.55);z-index:60;display:grid;place-items:end center}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.zgrid{display:grid;gap:8px;margin-top:12px}
+.zgrid button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px}
+.zgrid button b{display:block;font-size:16px}.zgrid button small{color:var(--mut)}
+.zgrid button[aria-pressed=true]{border-color:var(--g);box-shadow:0 0 0 2px var(--g)}
+@media(min-width:700px){.tools{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="ttl"><div class="br">Mi Patio Argento</div><h1 id="ttl">Plantas</h1></div>
+  <button class="zbtn" id="zbtn" type="button" aria-label="Cambiar zona">Zona</button>
+  <button class="lbtn" id="lbtn" type="button" aria-label="Mi lista para el vivero">Mi lista <span class="bd" id="bd">0</span></button>
+</header>
+<main id="app"></main>
+<nav class="nav" aria-label="Secciones">
+  <button data-go="plantas" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 11C12 6 8 3 3 3c0 5 4 8 9 8z"/><path d="M12 14c0-4 3-7 9-7 0 4-3 7-9 7z"/></svg>Plantas</button>
+  <button data-go="modelos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17.5" cy="12" r="1.5"/></svg>Modelos</button>
+  <button data-go="armar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Armá</button>
+  <button data-go="cuidados" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l-1 5H8z"/><path d="M12 9v11"/><path d="M8 14h8"/><path d="M9 20h6"/></svg>Cuidados</button>
+  <button data-go="biblioteca" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 19v2H6"/></svg>Biblioteca</button>
+</nav>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('mpa-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mpa-'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const BY={};PL.forEach(p=>BY[p.id]=p);EXTRA.forEach(p=>BY[p.id]=BY[p.id]||p);
+const FOTOS=new Set(['abelia','acanto','agapanto','aloe','aspidistra','azalea','begonia','cala','clivia','clorofito','costilla','cotoneaster','dipladenia','echeverias','festuca','flechilla','fucsia','gaura','gazania','helecho','heuchera','hiedra','hortensia','hosta','jazminamarillo','jazmincabo','jazminestrella','jazminparaguayo','lantana','laurel','lavanda','leucantha','lirio','malvon','milenrama','nepeta','ofiopogon','pennisetum','plumbago','portulaca','romero','rosachina','rosal','rosalblanco','rosalmini','rosaltrepador','salvia','santarita','santolina','sedum','tomillo','trepadorblanco','verbena']);
+const im=id=>FOTOS.has(id)?`img/${id}.webp`:'';
+let zona=LS.get('zona',null),lista=LS.get('lista',[]),unl=LS.get('unl',[]);
+const st={tab:'plantas',luz:'',q:'',seguro:false,todas:false,mtab:'ps',ctab:'plagas'};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function badge(){$('#bd').textContent=lista.reduce((a,b)=>a+(b.done?0:1),0);$('#zbtn').textContent=zona?ZONAS[zona]:'Elegí tu zona'}
+function saveL(){LS.set('lista',lista);badge()}
+function addL(name,q=1,det=''){const k=name.toLowerCase();const e=lista.find(x=>x.n.toLowerCase()===k&&(x.d||'')===det);if(e){e.q+=q;e.done=false}else lista.push({n:name,q,d:det,done:false});saveL()}
+const ojo=p=>p.ojo?`<span class="tag ojo">⚠ ${esc(p.ojo)}</span>`:'';
+const luzTags=p=>p.luz.map(l=>`<span class="tag ${l}">${LUZN[l]}${l==='media'&&p.m?' de mañana':''}</span>`).join('');
+
+/* ---------- zona ---------- */
+function zonaSheet(first){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Tu zona"><h2>${first?'¡Hola! ¿Dónde está tu patio?':'Tu zona'}</h2><p class="hint">Lo que se planta en Misiones no es lo mismo que en Neuquén. Con tu zona, la app te muestra las plantas y los modelos que van para vos.</p><div class="zgrid">${Object.keys(ZONAS).map(k=>`<button type="button" data-z="${k}" aria-pressed="${k===zona}"><b>${ZONAS[k]}</b><small>${ZONA_PROV[k]}. ${ZONA_DEF[k]}.</small></button>`).join('')}</div><p class="hint" style="margin-top:12px">¿Vivís en el límite entre dos zonas? Elegí la que más se parezca a tu clima: si es seco o húmedo, y si hiela fuerte en invierno.</p></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){zona=b.dataset.z;LS.set('zona',zona);m.remove();badge();render()}else if(e.target===m&&zona)m.remove()});
+}
+$('#zbtn').onclick=()=>zonaSheet(false);
+$('#lbtn').onclick=()=>go('lista');
+document.querySelectorAll('.nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function go(t,sub){location.hash=t+(sub?'/'+sub:'')}
+addEventListener('hashchange',route);
+function route(){const [t,sub]=(location.hash.slice(1)||'plantas').split('/');st.tab=t;st.sub=sub?decodeURIComponent(sub):'';render();scrollTo(0,0)}
+
+const TITLES={plantas:'Plantas',modelos:'Modelos',armar:'Armá tu cantero',cuidados:'Cuidados',biblioteca:'Biblioteca',lista:'Mi lista'};
+function render(){
+  $('#ttl').textContent=TITLES[st.tab]||'Mi Patio';
+  document.querySelectorAll('.nav [data-go]').forEach(b=>b.toggleAttribute('aria-current',false)||b.setAttribute('aria-current',b.dataset.go===st.tab?'page':'false'));
+  if(st.tab!=='armar')ED.detach();
+  ({plantas:vPlantas,modelos:vModelos,armar:vArmar,cuidados:vCuidados,biblioteca:vBib,lista:vLista}[st.tab]||vPlantas)();
+}
+
+/* ---------- PLANTAS ---------- */
+function vPlantas(){
+  if(st.sub==='huerta')return vHuerta();
+  if(st.sub&&BY[st.sub])return vPlanta(BY[st.sub]);
+  let L=PL.filter(p=>(!st.luz||p.luz.includes(st.luz))&&(st.todas||!zona||p.z.includes(zona))&&(!st.seguro||!p.ojo)&&(!st.q||(p.n+' '+(p.sci||'')).toLowerCase().includes(st.q.toLowerCase())));
+  app.innerHTML=`<input class="search" id="q" type="search" placeholder="Buscar una planta" value="${esc(st.q)}">
+  <div class="chips">${['','sol','media','sombra'].map(l=>`<button class="chip" data-l="${l}" aria-pressed="${st.luz===l}">${l?LUZN[l]:'Toda la luz'}</button>`).join('')}</div>
+  <div class="chips"><button class="chip" id="seg" aria-pressed="${st.seguro}">Sin ⚠ (chicos y mascotas)</button>${zona?`<button class="chip" id="tod" aria-pressed="${st.todas}">${st.todas?'Todas las zonas':'Solo '+ZONAS[zona]}</button>`:''}<button class="chip" id="hu">Huerta y aromáticas</button></div>
+  ${st.luz?`<p class="hint" style="margin:0 0 6px">${LUZD[st.luz]}</p>`:''}
+  <div class="count">${L.length} plantas${zona&&!st.todas?' para la zona '+ZONAS[zona]:''}</div>
+  <div class="grid">${L.map(p=>`<button class="pc" data-p="${p.id}"><div class="ph">${im(p.id)?`<img src="${im(p.id)}" alt="" loading="lazy">`:`<span class="ni">${esc(p.n[0])}</span>`}</div><b>${esc(p.n)}</b><div class="tags">${luzTags(p)}${p.ojo?'<span class="tag ojo">⚠</span>':''}</div></button>`).join('')}</div>
+  ${!L.length?'<p class="hint">No hay plantas con esos filtros. Probá sacar alguno.</p>':''}
+  <p class="hint" style="margin-top:14px">⚠: se sabe que puede ser tóxica o irritante para chicos o mascotas. Que una planta no tenga ⚠ no quiere decir que sea segura para todos: preguntá siempre en el vivero.</p>`;
+  const q=$('#q');q.oninput=()=>{st.q=q.value;const pos=q.selectionStart;vPlantas();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)};
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{st.luz=b.dataset.l;vPlantas()});
+  $('#seg').onclick=()=>{st.seguro=!st.seguro;vPlantas()};
+  if($('#tod'))$('#tod').onclick=()=>{st.todas=!st.todas;vPlantas()};
+  $('#hu').onclick=()=>go('plantas','huerta');
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('plantas',b.dataset.p));
+}
+function vPlanta(p){
+  const enZ=zona&&p.z.includes(zona);
+  app.innerHTML=`<button class="back" onclick="history.back()">‹ Volver</button><div class="card det">
+  <div class="ph">${im(p.id)?`<img src="${im(p.id)}" alt="${esc(p.n)}">`:''}</div>
+  <h2>${esc(p.n)}</h2>${p.sci?`<p class="hint"><i>${esc(p.sci)}</i>${p.nativa?' · nativa':''}</p>`:''}
+  <div class="tags" style="margin-top:8px">${luzTags(p)}${ojo(p)}</div>
+  <dl class="kv"><dt>Zonas</dt><dd>${p.z.map(z=>ZONAS[z]).join(', ')}</dd>${p.clima?`<dt>Clima</dt><dd>${esc(p.clima)}</dd>`:''}${p.hela?`<dt>Heladas</dt><dd>${esc(p.hela)}${p.hela==='Rebrota'?' (se seca arriba con el frío y vuelve en primavera)':''}</dd>`:''}${p.trep?'<dt>Tipo</dt><dd>Trepadora</dd>':''}</dl>
+  ${p.nota?`<p>${esc(p.nota)}</p>`:''}
+  ${p.mas?`<div class="ok">Antes de llevarla, preguntá en el vivero cuánto frío aguanta en tu zona.</div>`:''}
+  ${zona?(enZ?`<div class="ok">Va en la zona ${ZONAS[zona]}.</div>`:`<div class="warn">No está en la lista de la zona ${ZONAS[zona]}. Puede vivir, pero vas a pelear contra el clima todo el año.</div>`):''}
+  ${p.ojo?`<div class="warn">Si en tu casa hay chicos o mascotas, va lejos del alcance o no va. Preguntá en el vivero antes de comprar.</div>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn w" id="add">Sumar a mi lista</button>${im(p.id)?`<button class="btn s w" id="arm">Probarla en mi patio</button>`:''}</div></div>`;
+  $('#add').onclick=()=>{addL(p.n);toast(p.n+' está en tu lista')};
+  if($('#arm'))$('#arm').onclick=()=>{ED.pending=p.id;go('armar')};
+}
+function vHuerta(){
+  app.innerHTML=`<button class="back" onclick="history.back()">‹ Volver</button><h2>Huerta y aromáticas</h2><p class="hint" style="margin-bottom:12px">Del Bono 1. Familias: <b>secas</b> (poco riego), <b>de más riego</b> y la <b>menta</b>, que va sola.</p>
+  ${HUERTA.map((h,i)=>`<details class="acc"><summary>${h.img?`<img src="img/${h.img}.webp" alt="" style="width:40px;height:40px;object-fit:contain;background:#F1EBDD;border-radius:10px">`:''}<span>${esc(h.n)}<br><small class="hint" style="font-weight:400">${esc(h.luz)} · ${esc(h.fam)}</small></span></summary><div class="in"><dl class="kv"><dt>Dura</dt><dd>${esc(h.dura)}</dd><dt>Heladas</dt><dd>${esc(h.hela)}</dd></dl><dl class="tips"><dt>Dónde va</dt><dd>${esc(h.donde)}</dd><dt>Cuándo plantar</dt><dd>${esc(h.cuando)}</dd><dt>Riego</dt><dd>${esc(h.riego)}</dd><dt>Cosecha</dt><dd>${esc(h.cosecha)}</dd><dt>El error típico</dt><dd>${esc(h.error)}</dd>${h.saber?`<dt>Para saber</dt><dd>${esc(h.saber)}</dd>`:''}</dl><button class="btn s w" style="margin-top:12px" data-h="${i}">Sumar a mi lista</button></div></details>`).join('')}
+  <p class="hint">Las tres combinaciones listas y el riego de la huerta están en el Bono 1, en la Biblioteca.</p>`;
+  app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{addL(HUERTA[b.dataset.h].n+' (plantín)');toast('Sumado a tu lista')});
+}
+
+/* ---------- MODELOS ---------- */
+const MT={ps:'Patio chico con sol',pm:'Patio chico con media sombra',ts:'Terraza con sol',tm:'Terraza con media sombra',pg:'Patio grande y frutales'};
+function vModelos(){
+  if(!zona){app.innerHTML=`<div class="empty"><h3>Primero, tu zona</h3><p class="hint">Los modelos están armados para cada zona del país.</p><button class="btn" style="margin-top:12px" onclick="zonaSheet(true)">Elegir mi zona</button></div>`;return}
+  const z=MOD[zona];
+  app.innerHTML=`<p class="hint" style="margin:0 0 10px">Zona <b>${ZONAS[zona]}</b>. ${esc(z.intro)}</p>
+  <div class="chips">${Object.keys(MT).map(k=>`<button class="chip" data-m="${k}" aria-pressed="${st.mtab===k}">${MT[k]}</button>`).join('')}</div><div id="mb"></div>`;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mtab=b.dataset.m;vModelos()});
+  const mb=$('#mb');
+  if(st.mtab==='pg')return vPG(mb);
+  const items=z[st.mtab],pat=st.mtab[0]==='p';
+  mb.innerHTML=`<div class="card"><h3>${MT[st.mtab]} · ${ZONAS[zona]}</h3><p class="hint">${pat?'Un cantero de 3 m de largo por 0,80 m de ancho contra una pared, con plantas en la tierra. Entre paréntesis, el tamaño de maceta en que conviene comprar cada planta.':'5 macetas grandes, de 40 a 50 cm de diámetro. Al lado de cada planta, el diámetro de la maceta donde va a vivir.'}</p>
+  ${pat?`<div class="seg" style="margin-top:12px"><button data-len="3" aria-pressed="${(st.len||3)==3}">3 m (el modelo)</button><button data-len="6" aria-pressed="${st.len==6}">6 m (repetido)</button></div>`:''}
+  <div class="plan">${pat?planCantero(items,st.len==6?2:1):planTerraza(items)}</div>
+  <p class="legend">${pat?'Vista desde arriba. Alto atrás, contra la pared; mediano en el medio; bajo adelante. La ubicación es orientativa.':'Vista desde arriba de las macetas.'}</p>
+  <ul class="plist">${items.map(([q,id,t,n])=>{const p=BY[id];const k=pat?q*(st.len==6?2:1):q;return`<li>${im(id)?`<img src="${im(id)}" alt="">`:''}<span class="q">${k}</span><span class="nm">${esc(p.n)}${p.ojo?' ⚠':''}<small>${pat?'Comprala en '+t:'Maceta de '+t}${n?' · '+esc(n):''}</small></span></li>`}).join('')}</ul>
+  <button class="btn w" id="addm">Sumar todo a mi lista</button>
+  ${pat?'<p class="hint" style="margin-top:8px">Si tu cantero es más largo, repetí el modelo. Si es más corto, sacá una planta de cada grupo.</p>':''}
+  ${items.some(i=>BY[i[1]].ojo)?'<div class="warn">Las que tienen ⚠ son tóxicas para chicos o mascotas: si las necesitás reemplazar, buscá otra de la misma luz en Plantas.</div>':''}
+  <button class="btn s w" id="armm" style="margin-top:8px">Probar este modelo sobre mi foto</button></div>
+  <div class="card"><h3>Para que funcione en tu zona</h3><dl class="tips">${z.tips.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>`;
+  mb.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{st.len=+b.dataset.len;vModelos()});
+  $('#addm').onclick=()=>{items.forEach(([q,id,t])=>addL(BY[id].n,pat?q*(st.len==6?2:1):q,pat?t:'maceta '+t));toast('Modelo sumado a tu lista')};
+  $('#armm').onclick=()=>{ED.pendingModel=items.filter(i=>FOTOS.has(i[1])).map(i=>[pat?Math.min(i[0],3):1,i[1]]);go('armar')};
+}
+function circ(cx,cy,r,id,lbl){const c={sol:'#F5D06A',media:'#A9C79B',sombra:'#9DB6D3'}[BY[id].luz[0]];return`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>${lbl?`<text x="${cx}" y="${cy+Math.max(14,r*.9)*.36}" font-size="${Math.max(14,r*.9)}" text-anchor="middle" font-family="Nunito" font-weight="800" fill="#22311F">${lbl}</text>`:''}</g>`}
+function planCantero(items,rep){
+  const W=600,H=230,wall=22,rows={a:68,m:122,b:176};const byRow={a:[],m:[],b:[]};
+  items.forEach(([q,id,t,n,f],k)=>{for(let i=0;i<q*rep;i++)byRow[f||'m'].push({id,k})});
+  let s=`<svg viewBox="0 0 ${W} ${H+40}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H+40}" fill="#EFE7D6"/><rect x="0" y="0" width="${W}" height="${wall}" fill="#B9AE9A"/><text x="${W/2}" y="13" font-size="15" text-anchor="middle" font-family="Nunito" font-weight="800" fill="#fff">PARED</text><rect x="10" y="${wall+6}" width="${W-20}" height="${H-wall-12}" rx="10" fill="#8A6A4C"/>`;
+  const leg=[];items.forEach(([q,id],k)=>leg.push(id));
+  for(const r of ['a','m','b']){const L=byRow[r];const n=L.length;if(!n)continue;const rr=Math.max(9,Math.min(r==='a'?26:r==='m'?21:15,(W-40)/n/2-2));L.forEach((o,i)=>{const cx=20+(W-40)*(i+.5)/n;s+=circ(cx,rows[r],rr,o.id,String(o.k+1))})}
+  s+=`<text x="${W/2}" y="${H+24}" font-size="19" text-anchor="middle" font-family="Nunito" fill="#66705F">${rep==2?'6 m':'3 m'} × 0,80 m · los números son los de la lista</text></svg>`;return s}
+function planTerraza(items){
+  const pots=[];items.forEach(([q,id,t,n],k)=>{const c=(n||'').includes('en una maceta')?1:q;for(let i=0;i<c;i++)pots.push({id,k,t})});
+  const W=600,H=180;let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#EFE7D6"/><rect x="0" y="0" width="${W}" height="16" fill="#B9AE9A"/>`;
+  pots.forEach((p,i)=>{const cx=W*(i+.5)/pots.length,r=p.t.startsWith('50')?44:36;s+=`<circle cx="${cx}" cy="95" r="${r+5}" fill="#C8643B"/><circle cx="${cx}" cy="95" r="${r}" fill="#7A5A3C"/>`+circ(cx,95,r-10,p.id,String(p.k+1))});
+  return s+'</svg>'}
+function vPG(mb){
+  const g=PG[zona];
+  mb.innerHTML=`<div class="card"><h3>Patio grande · ${ZONAS[zona]}</h3><p class="hint">${esc(g.intro)}</p>
+  <table class="t" style="margin-top:10px"><thead><tr><th>Qué va</th><th>Qué plantar</th><th>Dónde va</th></tr></thead><tbody>${g.filas.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>
+  <div class="ok"><b>Frutales que van bien en tu zona:</b> ${esc(g.frut)}</div><div class="warn"><b>Ojo en tu zona:</b> ${esc(g.ojo)}</div></div>
+  <div class="card"><h3>Primero, el patio entero visto desde arriba</h3><ol class="steps"><li>Dibujá el patio con la casa, los árboles que ya hay y la pileta, si la tenés.</li><li>Marcá las zonas de uso: comer, tomar mate, jugar.</li><li>Trazá el camino desde la puerta hasta cada zona.</li><li>Lo que queda son tus canteros y el lugar de los árboles. Después, cada cantero se arma como uno chico, de a uno por vez.</li></ol><p class="hint">Si hay pileta: pegado al borde, solo plantas de hoja prolija, sin espinas, sin flores que atraigan abejas y que no larguen hojas. Más atrás, las flores. Los árboles, lejos.</p></div>
+  <details class="acc"><summary>Antes de plantar un frutal</summary><div class="in"><dl class="tips">${FRUTAL_REGLAS.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></details>
+  <details class="acc"><summary>Cuándo se planta cada frutal</summary><div class="in"><table class="t"><tbody>${FRUTAL_CUANDO.map(r=>`<tr><td><b>${esc(r[0])}</b><br><small class="hint">${esc(r[1])}</small></td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div></details>
+  <details class="acc"><summary>En el vivero, preguntá dos cosas</summary><div class="in"><ol class="steps"><li>«¿Esta variedad da fruta acá?» Algunas necesitan muchas horas de frío en invierno y en las zonas cálidas no fructifican.</li><li>«¿Es autofértil?» Algunas necesitan otra planta de la misma especie cerca para dar fruta. Si no es autofértil, comprá dos o elegí otra.</li></ol><p class="hint">Las aves también quieren tu fruta: cuando cuaja, una malla antipájaros salva la cosecha.</p></div></details>`;
+}
+
+/* ---------- CUIDADOS ---------- */
+function vCuidados(){
+  const T={plagas:'Plagas',abonos:'Abonos caseros',calendario:'Calendario',vivero:'En el vivero'};
+  app.innerHTML=`<div class="chips">${Object.keys(T).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${st.ctab===k}">${T[k]}</button>`).join('')}</div><div id="cb"></div>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.ctab=b.dataset.c;vCuidados()});
+  const cb=$('#cb');
+  if(st.ctab==='plagas'){
+    cb.innerHTML=`<p class="hint" style="margin:0 0 10px">La mitad del cuidado es mirar. Una vez por semana, revisá tus plantas, también abajo de las hojas. Tocá lo que ves:</p>
+    ${PLAGAS.map(p=>`<details class="acc"><summary><span>${esc(p.ves)}<br><small style="color:var(--t);font-weight:800">${esc(p.n)}</small></span></summary><div class="in">${p.donde?`<p><b>Dónde mirar:</b> ${esc(p.donde)}</p>`:''}<div class="ok"><b>Qué hacer:</b> ${esc(p.rem)}</div>${p.plan.length?`<ol class="steps">${p.plan.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${p.extra.length?`<ul class="dots">${p.extra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></details>`).join('')}
+    <div class="card"><h3>El remedio del agua con jabón</h3><p class="hint">Para pulgones y cochinillas.</p><ol class="steps">${JABON.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+    <div class="card"><h3>Lo natural también puede hacer daño</h3><ul class="dots">${NATURAL.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="warn"><b>Cuándo ir al vivero:</b> ${esc(VIVERO_PLAGA)}</div>`;
+  }else if(st.ctab==='abonos'){
+    cb.innerHTML=`<div class="card"><h3>Lo que sirve</h3>${ABONOS.map(a=>`<p style="margin:10px 0"><b>${esc(a[0])}</b> · ${esc(a[1])}<br><span class="hint">${esc(a[2])}</span></p>`).join('')}</div>
+    <div class="card"><h3>Lo que NO hay que poner</h3><ul class="dots">${NO_ABONO.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="ok"><b>Cuándo abonar:</b> en primavera, cuando las plantas arrancan a crecer, y un poco a fin de verano. En invierno no hace falta: la mayoría descansa.</div>
+    <p class="hint">Cómo armar tu compost, paso a paso: Bono 4, en la Biblioteca.</p>`;
+  }else if(st.ctab==='calendario'){
+    const now=new Date().getMonth();const order=[...Array(12)].map((_,i)=>(now+i)%12);
+    cb.innerHTML=`<p class="hint" style="margin:0 0 10px">Base: zona Centro. Es una guía, no una ley: si un año el invierno se estira o el calor llega antes, mirá el patio antes que el calendario.</p>
+    ${zona&&zona!=='C'?`<div class="warn"><b>En ${ZONAS[zona]} cambia:</b> ${esc(CAL_Z[zona][1])}.<br><b>Cuándo plantar:</b> ${esc(CAL_Z[zona][0])}.<br><b>La tarea que no se negocia:</b> ${esc(CAL_Z[zona][2])}.</div>`:zona?`<div class="ok">${esc(CAL_Z.C[1])}. <b>La tarea que no se negocia:</b> ${esc(CAL_Z.C[2])}.</div>`:''}
+    ${order.map((m,i)=>{const c=CAL[m];return`<div class="card ${i===0?'month':''}"><h3>${c[0]}${i===0?' · este mes':''}</h3><dl class="tips"><dt>Plantar</dt><dd>${esc(c[1])}</dd><dt>Cuidar</dt><dd>${esc(c[2])}</dd><dt>Proteger</dt><dd>${esc(c[3])}</dd></dl></div>`}).join('')}
+    <div class="ok">La fecha que más importa: la última helada. Preguntá en el vivero de tu barrio «¿Desde cuándo ya no suele helar acá?». Desde esa fecha podés plantar lo que no aguanta heladas: albahaca, tomate, begonias y las plantas tropicales.</div>`;
+  }else{
+    cb.innerHTML=`<div class="card"><h3>8 preguntas para el viverista</h3><ol class="steps">${PREG_VIVERO.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="warn">Si no te saben contestar la 1, la 2 o la 5, no la compres hoy.</div></div>
+    <div class="card"><h3>Antes de pagar, revisá la planta</h3><ul class="dots">${REVISAR.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="card"><h3>Cuando llegues a casa</h3><ul class="dots"><li>Plantas a la sombra y regadas hasta plantarlas.</li><li>Plantar a la tarde, como en el capítulo 6 de la guía.</li><li>Guardar las etiquetas en un sobre: tienen el nombre y los cuidados.</li></ul></div>`;
+  }
+}
+
+/* ---------- BIBLIOTECA ---------- */
+function vBib(){
+  const b=LIB.find(x=>x.id===st.sub);
+  if(b&&(!b.lock||unl.includes(b.id))){app.innerHTML=`<button class="back" onclick="history.back()">‹ Biblioteca</button><h2 style="margin-bottom:4px">${esc(b.n)}</h2><p class="hint" style="margin-bottom:12px">Pellizcá con dos dedos para agrandar.</p><div class="reader">${[...Array(b.p)].map((_,i)=>`<img src="lib/${b.id}/${i+1}.webp" alt="Página ${i+1}" loading="lazy">`).join('')}</div>`;return}
+  if(b&&b.lock)return vLock(b);
+  app.innerHTML=`<p class="hint" style="margin:0 0 12px">Tus bonos, para leer en el celular. Los extras con candado se abren con el código que te llegó cuando los compraste.</p>
+  <div class="lib">${LIB.map(x=>{const lk=x.lock&&!unl.includes(x.id);return`<button class="lc ${lk?'lk':''}" data-b="${x.id}"><img src="lib/${x.id}/1.webp" alt="" loading="lazy">${lk?'<span class="lock">Con código</span>':''}<div class="tx"><small>${esc(x.sub)}</small><b>${esc(x.n)}</b></div></button>`}).join('')}</div>`;
+  app.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>go('biblioteca',x.dataset.b));
+}
+function vLock(b){
+  app.innerHTML=`<button class="back" onclick="history.back()">‹ Biblioteca</button><div class="card"><h2>${esc(b.n)}</h2><p class="hint">${esc(b.txt)} Es un extra: se suma aparte de la guía.</p>
+  <form id="cf"><label for="cd" style="font-weight:800;display:block;margin-top:14px">¿Ya lo compraste? Ingresá tu código</label><div class="code"><input id="cd" autocomplete="off" placeholder="Ej: ${b.lock.split('-')[0]}-0000"><button class="btn" type="submit">Abrir</button></div><p id="cm" class="hint" role="alert"></p></form>
+  <p class="hint">El código está en el archivo de ${esc(b.n)} que te llegó por mail con la compra. Si no lo encontrás, respondé el mail de tu compra.</p></div>`;
+  $('#cf').onsubmit=e=>{e.preventDefault();const v=$('#cd').value.trim().toUpperCase().replace(/\s+/g,'');if(v===b.lock){unl.push(b.id);LS.set('unl',unl);toast('¡Listo! Ya tenés '+b.n);render()}else $('#cm').textContent='Ese código no es correcto. Copialo tal cual del archivo que te llegó.'};
+}
+
+/* ---------- MI LISTA ---------- */
+function vLista(){
+  app.innerHTML=`<div class="card"><h2>Mi lista para el vivero</h2><p class="hint">Sumá plantas desde las fichas, los modelos o tu diseño. Tildalas a medida que las comprás.</p>
+  ${lista.length?lista.map((x,i)=>`<div class="li ${x.done?'done':''}"><input type="checkbox" class="ck" data-c="${i}" ${x.done?'checked':''} aria-label="Comprada"><span class="nm">${esc(x.n)}${x.d?`<small>${esc(x.d)}</small>`:''}</span><span class="qb"><button data-m="${i}" aria-label="Menos">−</button><span>${x.q}</span><button data-p="${i}" aria-label="Más">+</button></span></div>`).join(''):'<div class="empty" style="margin-top:12px"><p class="hint">Tu lista está vacía.</p><button class="btn" style="margin-top:10px" onclick="go(\'modelos\')">Ver los modelos de tu zona</button></div>'}
+  ${lista.length?`<div class="row" style="margin-top:14px"><button class="btn w" id="sh">Compartir la lista</button><button class="btn s w" id="cl">Vaciar la lista</button></div>`:''}</div>
+  <div class="card"><h3>No te olvides</h3><ul class="dots"><li>Compost o humus de lombriz</li><li>Sustrato (para macetas)</li><li>Cobertura: chips de corteza o piedra</li><li>Tutor o espaldera, si hay trepadora</li></ul><p class="hint">Si no hay alguna planta, pedí una de reemplazo para la misma luz. Y llevá las <a href="#cuidados" onclick="st.ctab='vivero'">8 preguntas para el viverista</a>.</p></div>`;
+  app.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{lista[c.dataset.c].done=c.checked;saveL();vLista()});
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const x=lista[b.dataset.m];x.q--;if(x.q<1)lista.splice(b.dataset.m,1);saveL();vLista()});
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{lista[b.dataset.p].q++;saveL();vLista()});
+  if($('#cl'))$('#cl').onclick=()=>{if(confirm('¿Vaciar toda la lista?')){lista=[];saveL();vLista()}};
+  if($('#sh'))$('#sh').onclick=async()=>{const t='Mi lista para el vivero\n'+lista.filter(x=>!x.done).map(x=>`- ${x.q} ${x.n}${x.d?' ('+x.d+')':''}`).join('\n');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}location.href='https://wa.me/?text='+encodeURIComponent(t)};
+}
+
+/* ---------- EDITOR SOBRE LA FOTO ---------- */
+const ED={items:LS.get('ed-items',[]),bg:null,sel:-1,pending:null,pendingModel:null,
+  detach(){},
+  save(){LS.set('ed-items',this.items)}};
+try{ED.bg=localStorage.getItem('mpa-ed-bg')}catch(e){}
+function vArmar(){
+  if(!ED.bg){
+    app.innerHTML=`<div class="empty"><h3>Armá tu cantero sobre tu patio</h3><p class="hint">Sacale una foto a tu rincón y poné encima las plantas de la guía. Movelas con el dedo, agrandalas y combinalas hasta que te guste.</p>
+    <label class="btn t w" style="margin-top:14px">Sacar o elegir una foto<input id="fi" type="file" accept="image/*" hidden></label>
+    <p class="hint" style="margin-top:14px">¿No tenés la foto a mano? Probá con un fondo de ejemplo:</p>
+    <div class="bglist">${[['medianera','Medianera'],['muro','Muro'],['libre','Pasto'],['maceta','Balcón']].map(([k,n])=>`<button data-bg="${k}"><img src="fondos/${k}.webp" alt="">${n}</button>`).join('')}</div></div>
+    <p class="hint" style="margin-top:12px">Tip: sacá la foto de frente, a la altura de tus ojos, con el cantero entero en la foto.</p>`;
+    $('#fi').onchange=e=>loadPhoto(e.target.files[0]);
+    app.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>setBg('fondos/'+b.dataset.bg+'.webp'));
+    return}
+  let pick=zona?PL.filter(p=>FOTOS.has(p.id)&&p.z.includes(zona)):PL.filter(p=>FOTOS.has(p.id));
+  if(st.eluz)pick=pick.filter(p=>p.luz.includes(st.eluz));
+  const others=EXTRA.filter(p=>FOTOS.has(p.id));
+  app.innerHTML=`<div class="stage" id="stg"><img class="bg" id="bgi" src="${ED.bg}" alt="Tu patio"></div>
+  <div class="tools"><button id="tm" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>Achicar</button><button id="tp" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agrandar</button><button id="tf" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7L3 12l5 5"/><path d="M16 7l5 5-5 5"/></svg>Girar</button><button id="td" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>Copiar</button><button id="tx" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sacar</button></div>
+  <p class="hint" id="eh" style="margin:0 0 8px">Tocá una planta de abajo para ponerla. Arrastrala con el dedo; con dos dedos la agrandás.</p>
+  <div class="chips">${['','sol','media','sombra'].map(l=>`<button class="chip" data-el="${l}" aria-pressed="${(st.eluz||'')===l}">${l?LUZN[l]:'Todas'}</button>`).join('')}</div>
+  <div class="strip">${pick.concat(st.eluz?[]:others).map(p=>`<button data-a="${p.id}"><img src="${im(p.id)}" alt="">${esc(p.n.split(' o ')[0])}${p.ojo?' ⚠':''}</button>`).join('')}</div>
+  <div class="row"><button class="btn w" id="sv">Guardar la imagen</button><button class="btn s w" id="al">Sumar estas plantas a mi lista</button></div>
+  <div class="row" style="margin-top:8px"><label class="btn s w">Cambiar la foto<input id="fi2" type="file" accept="image/*" hidden></label><button class="btn s w" id="clr">Empezar de nuevo</button></div>
+  <p class="hint" style="margin-top:10px">Las fotos de las plantas son de referencia: en el vivero cada planta puede verse un poco distinta según la época. Tu diseño queda guardado en este celular.</p>`;
+  const stg=$('#stg'),bgi=$('#bgi');
+  const draw=()=>{stg.querySelectorAll('.it').forEach(n=>n.remove());const W=stg.clientWidth,H=stg.clientHeight;ED.items.forEach((o,i)=>{const d=document.createElement('div');d.className='it'+(i===ED.sel?' sel':'');d.dataset.i=i;const w=o.s*W;d.style.width=w+'px';d.style.transform=`translate(${o.x*W-w/2}px,${o.y*H-o.h*w}px) scaleX(${o.f?-1:1})`;d.innerHTML=`<img src="${im(o.id)}" alt="">`;stg.appendChild(d)});tools()};
+  const tools=()=>{['tm','tp','tf','td','tx'].forEach(k=>$('#'+k).disabled=ED.sel<0);$('#eh').textContent=ED.sel>=0?(BY[ED.items[ED.sel].id].n+': movela, agrandala o sacala. Tocá afuera para soltarla.'):'Tocá una planta de abajo para ponerla. Arrastrala con el dedo; con dos dedos la agrandás.'};
+  const add=(id,x,y)=>{const p=BY[id];const img=new Image();img.src=im(id);const put=()=>{const r=img.naturalHeight/img.naturalWidth||1;const s=Math.max(.1,Math.min(.42,(p.a||60)/260));ED.items.push({id,x:x??.5,y:y??.82,s,h:r,f:false});ED.sel=ED.items.length-1;ED.save();draw()};img.complete?put():img.onload=put};
+  const start=()=>{draw();if(ED.pending){add(ED.pending);ED.pending=null}if(ED.pendingModel){const L=[];ED.pendingModel.forEach(([q,id])=>{for(let i=0;i<q;i++)L.push(id)});L.forEach((id,i)=>add(id,.08+.84*(i+.5)/L.length,.8+(i%2)*.06));ED.pendingModel=null}};
+  bgi.complete?start():bgi.onload=start;
+  addEventListener('resize',draw);ED.detach=()=>removeEventListener('resize',draw);
+  // gestos
+  const pts=new Map();let g=null;
+  stg.addEventListener('pointerdown',e=>{const n=e.target.closest('.it');if(!n&&pts.size===0){ED.sel=-1;draw();return}
+    if(n&&pts.size===0){ED.sel=+n.dataset.i;const o=ED.items.splice(ED.sel,1)[0];ED.items.push(o);ED.sel=ED.items.length-1;draw()}
+    if(ED.sel<0)return;stg.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const o=ED.items[ED.sel];const P=[...pts.values()];g={o0:{...o},p0:P.map(p=>({...p})),d0:P.length>1?Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y):0};e.preventDefault()});
+  stg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||ED.sel<0||!g)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const W=stg.clientWidth,H=stg.clientHeight,o=ED.items[ED.sel],P=[...pts.values()];
+    if(P.length===1&&g.p0.length===1){o.x=Math.min(1,Math.max(0,g.o0.x+(P[0].x-g.p0[0].x)/W));o.y=Math.min(1.05,Math.max(.05,g.o0.y+(P[0].y-g.p0[0].y)/H))}
+    else if(P.length>1&&g.d0){const d=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y);o.s=Math.min(1.2,Math.max(.05,g.o0.s*d/g.d0))}
+    const n=stg.querySelector(`.it[data-i="${ED.sel}"]`);if(n){const w=o.s*W;n.style.width=w+'px';n.style.transform=`translate(${o.x*W-w/2}px,${o.y*H-o.h*w}px) scaleX(${o.f?-1:1})`}});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);const P=[...pts.values()];if(ED.sel>=0){const o=ED.items[ED.sel];g={o0:{...o},p0:P.map(p=>({...p})),d0:0}}ED.save()};
+  stg.addEventListener('pointerup',up);stg.addEventListener('pointercancel',up);
+  const mod=f=>{if(ED.sel<0)return;f(ED.items[ED.sel]);ED.save();draw()};
+  $('#tm').onclick=()=>mod(o=>o.s=Math.max(.05,o.s/1.15));$('#tp').onclick=()=>mod(o=>o.s=Math.min(1.2,o.s*1.15));$('#tf').onclick=()=>mod(o=>o.f=!o.f);
+  $('#td').onclick=()=>{if(ED.sel<0)return;const o={...ED.items[ED.sel]};o.x=Math.min(.95,o.x+.08);ED.items.push(o);ED.sel=ED.items.length-1;ED.save();draw()};
+  $('#tx').onclick=()=>{if(ED.sel<0)return;ED.items.splice(ED.sel,1);ED.sel=-1;ED.save();draw()};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>add(b.dataset.a,.3+Math.random()*.4,.78+Math.random()*.1));
+  app.querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>{st.eluz=b.dataset.el;vArmar()});
+  $('#fi2').onchange=e=>loadPhoto(e.target.files[0]);
+  $('#clr').onclick=()=>{if(confirm('¿Borrar este diseño y empezar con otra foto?')){ED.items=[];ED.sel=-1;ED.save();ED.bg=null;try{localStorage.removeItem('mpa-ed-bg')}catch(e){}vArmar()}};
+  $('#al').onclick=()=>{if(!ED.items.length)return toast('Todavía no pusiste plantas');const c={};ED.items.forEach(o=>c[o.id]=(c[o.id]||0)+1);Object.entries(c).forEach(([id,q])=>addL(BY[id].n,q));toast('Plantas sumadas a tu lista')};
+  $('#sv').onclick=()=>exportImg();
+}
+function setBg(src){ED.bg=src;ED.items=[];ED.sel=-1;ED.save();try{localStorage.setItem('mpa-ed-bg',src)}catch(e){}vArmar()}
+function loadPhoto(f){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const M=1400,k=Math.min(1,M/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',.8);ED.bg=u;ED.items=[];ED.sel=-1;ED.save();try{localStorage.setItem('mpa-ed-bg',u)}catch(e){try{u=c.toDataURL('image/jpeg',.55);localStorage.setItem('mpa-ed-bg',u);ED.bg=u}catch(e2){toast('La foto no se pudo guardar en el celular, pero podés usarla ahora')}}vArmar()};i.src=r.result};r.readAsDataURL(f)}
+async function exportImg(){
+  const bg=new Image();bg.src=ED.bg;await bg.decode().catch(()=>{});
+  const W=bg.naturalWidth,H=bg.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(bg,0,0);
+  for(const o of ED.items){const p=new Image();p.src=im(o.id);await p.decode().catch(()=>{});const w=o.s*W,h=o.h*w;x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=W*.01;x.shadowOffsetY=W*.006;x.translate(o.x*W,o.y*H);if(o.f)x.scale(-1,1);x.drawImage(p,-w/2,-h,w,h);x.restore()}
+  x.fillStyle='rgba(255,255,255,.85)';x.font=`800 ${Math.round(W*.022)}px Nunito, sans-serif`;x.textAlign='right';x.fillText('Diseñado con Mi Patio Argento',W-W*.02,H-W*.02);
+  c.toBlob(async b=>{const file=new File([b],'mi-patio.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mi patio'});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mi-patio.jpg';a.click();toast('Imagen guardada')},'image/jpeg',.88);
+}
+
+/* ---------- inicio ---------- */
+badge();route();if(!zona)zonaSheet(true);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
