@@ -122,6 +122,9 @@ details.acc .in{padding:0 16px 14px}
 .li.done .nm{text-decoration:line-through;color:var(--mut)}
 .qb{display:flex;align-items:center;gap:4px}.qb button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:18px}.qb span{min-width:24px;text-align:center;font-weight:800}
 .ck{width:26px;height:26px;accent-color:var(--g)}
+.inst{background:#fff;border:1.5px solid var(--t);border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--sh)}
+.inst h3{font-size:17px;margin-bottom:6px}.inst p{margin:6px 0;font-size:14.5px}.inst .row{margin-top:10px}
+.inst .x{float:right;border:0;background:none;font-size:22px;line-height:1;color:var(--mut);min-width:36px;min-height:36px}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:50;max-width:90vw;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(20,25,18,.55);z-index:60;display:grid;place-items:end center}
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -185,12 +188,27 @@ function render(){
   ({plantas:vPlantas,modelos:vModelos,armar:vArmar,cuidados:vCuidados,biblioteca:vBib,lista:vLista}[st.tab]||vPlantas)();
 }
 
+/* ---------- instalar en el celular ---------- */
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(st.tab==='plantas'&&!st.sub)render()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
+function instCard(force){
+  if(standalone())return force?'<div class="ok">Ya tenés la app instalada en tu celular.</div>':'';
+  if(!force&&LS.get('inst-ok',false))return '';
+  const how=inApp?'<p><b>Primero:</b> tocá los tres puntitos de arriba y elegí <b>«Abrir en Chrome»</b> (o «Abrir en el navegador»). Después seguí estos pasos.</p>':'';
+  return `<div class="inst">${force?'':'<button class="x" id="ix" aria-label="Cerrar">×</button>'}<h3>Tené la app en tu celular, como un ícono más</h3>${how}
+  ${instEv?'<div class="row"><button class="btn t w" id="ib">Instalar la app</button></div>':''}
+  ${isIOS?'<p><b>iPhone (Safari):</b> tocá el botón de compartir (el cuadrado con la flecha para arriba), bajá y elegí <b>«Agregar a inicio»</b>. Después tocá <b>Agregar</b>.</p>':'<p><b>Android (Chrome):</b> tocá los tres puntitos de arriba a la derecha y elegí <b>«Agregar a la pantalla principal»</b> o <b>«Instalar app»</b>. Después tocá <b>Agregar</b>.</p><p><b>iPhone (Safari):</b> botón de compartir → <b>«Agregar a inicio»</b> → <b>Agregar</b>.</p>'}
+  <p class="hint">Queda con el ícono de Mi Patio Argento y la abrís sin buscar el link.</p></div>`}
+function instBind(){const x=$('#ix');if(x)x.onclick=()=>{LS.set('inst-ok',true);render()};const b=$('#ib');if(b)b.onclick=async()=>{instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted'){LS.set('inst-ok',true);toast('¡Listo! Ya está en tu celular')}render()}}
+
 /* ---------- PLANTAS ---------- */
 function vPlantas(){
   if(st.sub==='huerta')return vHuerta();
   if(st.sub&&BY[st.sub])return vPlanta(BY[st.sub]);
   let L=PL.filter(p=>(!st.luz||p.luz.includes(st.luz))&&(st.todas||!zona||p.z.includes(zona))&&(!st.seguro||!p.ojo)&&(!st.q||(p.n+' '+(p.sci||'')).toLowerCase().includes(st.q.toLowerCase())));
-  app.innerHTML=`<input class="search" id="q" type="search" placeholder="Buscar una planta" value="${esc(st.q)}">
+  app.innerHTML=instCard()+`<input class="search" id="q" type="search" placeholder="Buscar una planta" value="${esc(st.q)}">
   <div class="chips">${['','sol','media','sombra'].map(l=>`<button class="chip" data-l="${l}" aria-pressed="${st.luz===l}">${l?LUZN[l]:'Toda la luz'}</button>`).join('')}</div>
   <div class="chips"><button class="chip" id="seg" aria-pressed="${st.seguro}">Sin ⚠ (chicos y mascotas)</button>${zona?`<button class="chip" id="tod" aria-pressed="${st.todas}">${st.todas?'Todas las zonas':'Solo '+ZONAS[zona]}</button>`:''}<button class="chip" id="hu">Huerta y aromáticas</button></div>
   ${st.luz?`<p class="hint" style="margin:0 0 6px">${LUZD[st.luz]}</p>`:''}
@@ -203,6 +221,7 @@ function vPlantas(){
   $('#seg').onclick=()=>{st.seguro=!st.seguro;vPlantas()};
   if($('#tod'))$('#tod').onclick=()=>{st.todas=!st.todas;vPlantas()};
   $('#hu').onclick=()=>go('plantas','huerta');
+  instBind();
   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('plantas',b.dataset.p));
 }
 function vPlanta(p){
@@ -311,9 +330,10 @@ function vBib(){
   const b=LIB.find(x=>x.id===st.sub);
   if(b&&(!b.lock||unl.includes(b.id))){app.innerHTML=`<button class="back" onclick="history.back()">‹ Biblioteca</button><h2 style="margin-bottom:4px">${esc(b.n)}</h2><p class="hint" style="margin-bottom:12px">Pellizcá con dos dedos para agrandar.</p><div class="reader">${[...Array(b.p)].map((_,i)=>`<img src="lib/${b.id}/${i+1}.webp" alt="Página ${i+1}" loading="lazy">`).join('')}</div>`;return}
   if(b&&b.lock)return vLock(b);
-  app.innerHTML=`<p class="hint" style="margin:0 0 12px">Tus bonos, para leer en el celular. Los extras con candado se abren con el código que te llegó cuando los compraste.</p>
+  app.innerHTML=`${instCard(true)}<p class="hint" style="margin:0 0 12px">Tus bonos, para leer en el celular. Los extras con candado se abren con el código que te llegó cuando los compraste.</p>
   <div class="lib">${LIB.map(x=>{const lk=x.lock&&!unl.includes(x.id);return`<button class="lc ${lk?'lk':''}" data-b="${x.id}"><img src="lib/${x.id}/1.webp" alt="" loading="lazy">${lk?'<span class="lock">Con código</span>':''}<div class="tx"><small>${esc(x.sub)}</small><b>${esc(x.n)}</b></div></button>`}).join('')}</div>`;
   app.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>go('biblioteca',x.dataset.b));
+  instBind();
 }
 function vLock(b){
   app.innerHTML=`<button class="back" onclick="history.back()">‹ Biblioteca</button><div class="card"><h2>${esc(b.n)}</h2><p class="hint">${esc(b.txt)} Es un extra: se suma aparte de la guía.</p>
