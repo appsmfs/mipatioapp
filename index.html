@@ -422,7 +422,14 @@ async function exportImg(){
 }
 
 /* ---------- inicio ---------- */
-badge();route();if(!zona)zonaSheet(true);
+const ACC='PATIO-4927';
+function gate(){
+  const m=document.createElement('div');m.className='modal';m.style.placeItems='center';m.style.background='var(--bg)';
+  m.innerHTML=`<div class="sheet" style="border-radius:22px;max-width:440px;margin:16px" role="dialog" aria-modal="true" aria-label="Código de acceso"><div class="br" style="font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--t)">MI PATIO ARGENTO</div><h2 style="margin:6px 0 8px">Bienvenida a tu app</h2><p class="hint">Escribí el código de acceso que viene en el archivo «Tu app de Mi Patio Argento» que te llegó por mail.</p><form id="gf"><div class="code"><input id="gc" autocomplete="off" placeholder="Ej: PATIO-0000" aria-label="Código de acceso"><button class="btn" type="submit">Entrar</button></div><p id="gm" class="hint" role="alert"></p></form><p class="hint" style="margin-top:10px">¿No lo encontrás? Respondé el mail de tu compra y te lo reenviamos.</p></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#gf').onsubmit=e=>{e.preventDefault();const v=m.querySelector('#gc').value.trim().toUpperCase().replace(/\s+/g,'');if(v===ACC){LS.set('acc',true);m.remove();if(!zona)zonaSheet(true)}else m.querySelector('#gm').textContent='Ese código no es correcto. Copialo tal cual del archivo.'};
+}
+badge();route();if(!LS.get('acc',false))gate();else if(!zona)zonaSheet(true);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
